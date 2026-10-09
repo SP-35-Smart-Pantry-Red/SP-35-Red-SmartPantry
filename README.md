@@ -1,1 +1,1 @@
-# SO-35-Red-SmartPantry
+# SP-35-Red-SmartPantry
