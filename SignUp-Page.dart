@@ -584,7 +584,7 @@ class _OnboardingCreateAccountWidgetState
                                     children: [
                                       TextSpan(
                                         text:
-                                            'By clicking \"Create Account,\" you agree to MealPlanner\'s ',
+                                            'By clicking \"Create Account,\" you agree to SmartPlanner\'s ',
                                         style: FlutterFlowTheme.of(context)
                                             .bodySmall
                                             .override(
