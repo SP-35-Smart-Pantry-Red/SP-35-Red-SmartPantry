@@ -88,7 +88,7 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                               size: 24,
                             ),
                             onPressed: () async {
-                              context.goNamed(DashboardWidget.routeName);
+                              context.safePop();
                             },
                           ),
                           Text(
@@ -320,7 +320,7 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                       hoverColor: Colors.transparent,
                       highlightColor: Colors.transparent,
                       onTap: () async {
-                        context.goNamed(ScanPantryItemWidget.routeName);
+                        context.pushReplacementNamed(ScanPantryItemWidget.routeName);
                       },
                       child: wrapWithModel(
                         model: _model.buttonModel2,

@@ -83,7 +83,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                               size: 24,
                             ),
                             onPressed: () async {
-                              context.goNamed(DashboardWidget.routeName);
+                              context.safePop();
                             },
                           ),
                           Text(

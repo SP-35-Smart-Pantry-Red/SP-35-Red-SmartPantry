@@ -84,7 +84,7 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
                               size: 24,
                             ),
                             onPressed: () async {
-                              context.goNamed(DashboardWidget.routeName);
+                              context.safePop();
                             },
                           ),
                           Expanded(

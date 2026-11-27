@@ -101,7 +101,7 @@ class _ScanPantryItemWidgetState extends State<ScanPantryItemWidget> {
                                   size: 24,
                                 ),
                                 onPressed: () async {
-                                  context.goNamed(DashboardWidget.routeName);
+                                  context.safePop();
                                 },
                               ),
                               Text(
@@ -345,8 +345,8 @@ class _ScanPantryItemWidgetState extends State<ScanPantryItemWidget> {
                                 hoverColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
                                 onTap: () async {
-                                  context
-                                      .goNamed(ManualAddItemWidget.routeName);
+                                  context.pushReplacementNamed(
+                                      ManualAddItemWidget.routeName);
                                 },
                                 child: wrapWithModel(
                                   model: _model.buttonModel,
@@ -539,7 +539,7 @@ class _ScanPantryItemWidgetState extends State<ScanPantryItemWidget> {
                 hoverColor: Colors.transparent,
                 highlightColor: Colors.transparent,
                 onTap: () async {
-                  context.pushNamed(ManualAddItemWidget.routeName);
+                  context.pushReplacementNamed(ManualAddItemWidget.routeName);
                 },
                 child: Container(
                   alignment: AlignmentDirectional(0, -1),

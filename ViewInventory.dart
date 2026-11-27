@@ -89,7 +89,7 @@ class _ViewInventoryWidgetState extends State<ViewInventoryWidget> {
                                   size: 24,
                                 ),
                                 onPressed: () async {
-                                  context.goNamed(DashboardWidget.routeName);
+                                  context.safePop();
                                 },
                               ),
                               Text(
@@ -397,7 +397,7 @@ class _ViewInventoryWidgetState extends State<ViewInventoryWidget> {
                               hoverColor: Colors.transparent,
                               highlightColor: Colors.transparent,
                               onTap: () async {
-                                context.goNamed(ManualAddItemWidget.routeName);
+                                context.pushNamed(ManualAddItemWidget.routeName);
                               },
                               child: wrapWithModel(
                                 model: _model.buttonModel,
@@ -451,7 +451,7 @@ class _ViewInventoryWidgetState extends State<ViewInventoryWidget> {
                                 size: 28,
                               ),
                               onPressed: () async {
-                                context.goNamed(ScanPantryItemWidget.routeName);
+                                context.pushNamed(ScanPantryItemWidget.routeName);
                               },
                             ),
                           ),

@@ -354,7 +354,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                       hoverColor: Colors.transparent,
                       highlightColor: Colors.transparent,
                       onTap: () async {
-                        context.goNamed(ManualAddItemWidget.routeName);
+                        context.pushNamed(ManualAddItemWidget.routeName);
                       },
                       child: wrapWithModel(
                         model: _model.buttonModel,

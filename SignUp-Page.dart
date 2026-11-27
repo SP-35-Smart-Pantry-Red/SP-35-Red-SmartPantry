@@ -488,8 +488,8 @@ class _OnboardingCreateAccountWidgetState
 
                         logFirebaseEvent('Button_navigate_to');
 
-                        context.pushNamedAuth(
-                            ProfileWidget.routeName, context.mounted);
+                        context.goNamedAuth(
+                            DashboardWidget.routeName, context.mounted);
                       },
                       text: 'Create Account',
                       options: FFButtonOptions(

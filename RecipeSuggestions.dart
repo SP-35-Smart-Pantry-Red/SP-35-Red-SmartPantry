@@ -83,7 +83,7 @@ class _RecipeSuggestionsWidgetState extends State<RecipeSuggestionsWidget> {
                               size: 24,
                             ),
                             onPressed: () async {
-                              context.goNamed(DashboardWidget.routeName);
+                              context.safePop();
                             },
                           ),
                           Text(
