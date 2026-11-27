@@ -377,8 +377,8 @@ class _SignInWidgetState extends State<SignInWidget> {
 
                             logFirebaseEvent('Button_navigate_to');
 
-                            context.pushNamedAuth(
-                                ProfileWidget.routeName, context.mounted);
+                            context.goNamedAuth(
+                                DashboardWidget.routeName, context.mounted);
                           },
                           text: 'Sign In',
                           options: FFButtonOptions(

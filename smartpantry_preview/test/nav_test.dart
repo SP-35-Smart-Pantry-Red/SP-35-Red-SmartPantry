@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:smartpantry_preview/auth_util.dart';
+import 'package:smartpantry_preview/main.dart';
+import 'package:smartpantry_preview/nav.dart';
+
+void main() {
+  setUp(() {
+    currentUserDisplayName = '';
+    router.go('/');
+  });
+
+  Future<void> start(WidgetTester tester, {String? at}) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const NavPreviewApp());
+    if (at != null) router.go(at);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  final back = find.byIcon(Icons.arrow_back_rounded);
+  final signInLink = find.text(
+    'Already a member?  Sign In',
+    findRichText: true,
+  );
+
+  testWidgets(
+    'Get Started -> sign up, then back arrows return to the previous page',
+    (tester) async {
+      await start(tester);
+
+      // Splash -> Sign Up -> Dashboard
+      await tapAndSettle(tester, find.text('Get Started'));
+      await tester.enterText(find.byType(TextFormField).at(0), 'Peyton');
+      await tester.enterText(find.byType(TextFormField).at(1), 'p@example.com');
+      await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+      await tapAndSettle(tester, find.text('Create Account'));
+      expect(find.text('Hello,'), findsOneWidget);
+      expect(find.text('Peyton'), findsOneWidget);
+
+      // Dashboard -> Inventory -> Manual Add -> swap to Scanner
+      await tapAndSettle(tester, find.text('View Inventory'));
+      await tapAndSettle(tester, find.text('Manual Add Item'));
+      await tapAndSettle(tester, find.text('Switch to Barcode Scanner'));
+      expect(find.text('Scan Pantry Item'), findsOneWidget);
+
+      // Back from Scanner skips the replaced Manual Add page -> Inventory
+      await tapAndSettle(tester, back);
+      expect(find.text('My Pantry'), findsOneWidget);
+
+      // Back -> Dashboard; it is the stack root (splash and sign up were cleared)
+      await tapAndSettle(tester, back);
+      expect(find.text('Peyton'), findsOneWidget);
+      expect(router.canPop(), isFalse);
+    },
+  );
+
+  testWidgets(
+    'Sign In link -> sign in page -> Dashboard; back returns to splash',
+    (tester) async {
+      await start(tester);
+
+      await tapAndSettle(tester, signInLink);
+      expect(find.text('I don\'t remember my password'), findsOneWidget);
+
+      // Back from Sign In -> Splash
+      await tapAndSettle(tester, back);
+      expect(find.text('Get Started'), findsOneWidget);
+
+      // Splash -> Sign In -> Dashboard
+      await tapAndSettle(tester, signInLink);
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'tsmith@email.com',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'password');
+      await tapAndSettle(tester, find.widgetWithText(FilledButton, 'Sign In'));
+      expect(find.text('tsmith'), findsOneWidget);
+      expect(router.canPop(), isFalse);
+    },
+  );
+
+  testWidgets('Sign In validates before leaving the page', (tester) async {
+    await start(tester, at: '/sign-in');
+
+    await tapAndSettle(tester, find.widgetWithText(FilledButton, 'Sign In'));
+    expect(find.text('Email is required'), findsOneWidget);
+    expect(find.text('Password is required'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Support Center opens the help screen; back returns to Dashboard',
+    (tester) async {
+      await start(tester, at: '/dashboard');
+
+      await tapAndSettle(tester, find.text('Support Center'));
+      expect(find.text('Smart Pantry Help'), findsOneWidget);
+
+      await tapAndSettle(tester, find.text('Getting Started'));
+      expect(find.textContaining('keep track of food'), findsOneWidget);
+
+      await tapAndSettle(tester, find.byType(BackButton));
+      expect(find.text('Support Center'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Inventory scan button opens the scanner; back returns to Inventory',
+    (tester) async {
+      await start(tester, at: '/dashboard');
+
+      await tapAndSettle(tester, find.text('View Inventory'));
+      expect(find.text('Whole Milk'), findsOneWidget);
+
+      await tapAndSettle(tester, find.byTooltip('Scan Pantry Item'));
+      expect(find.text('Add Item Manually'), findsOneWidget);
+
+      await tapAndSettle(tester, back);
+      expect(find.text('My Pantry'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Scanner "Searching" pill swaps to manual entry', (tester) async {
+    await start(tester, at: '/dashboard');
+
+    await tapAndSettle(tester, find.text('Scan Pantry Item'));
+    await tapAndSettle(tester, find.text('Searching for barcode...'));
+    expect(find.text('Pantry Details'), findsOneWidget);
+
+    await tapAndSettle(tester, back);
+    expect(find.text('Hello,'), findsOneWidget);
+  });
+
+  testWidgets('every page renders at phone size without layout errors', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const NavPreviewApp());
+
+    for (final route in router.configuration.routes.cast<GoRoute>()) {
+      router.go(route.path);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: route.path);
+    }
+  });
+
+  testWidgets('Grocery list adds, checks off and clears items', (tester) async {
+    await start(tester, at: '/dashboard');
+    await tapAndSettle(tester, find.text('Grocery List'));
+    expect(find.text('4 items'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Eggs');
+    await tapAndSettle(tester, find.byTooltip('Add item'));
+    expect(find.text('Eggs'), findsOneWidget);
+    expect(find.text('5 items'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Add'));
+    expect(find.text('Added'), findsOneWidget);
+    expect(find.text('6 items'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Eggs'));
+    await tester.ensureVisible(find.text('Clear Completed Items'));
+    await tapAndSettle(tester, find.text('Clear Completed Items'));
+    expect(find.text('Eggs'), findsNothing);
+    expect(find.text('5 items'), findsOneWidget);
+  });
+}
