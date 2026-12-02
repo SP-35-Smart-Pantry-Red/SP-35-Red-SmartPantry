@@ -268,38 +268,43 @@ class IconBadge extends StatelessWidget {
   }
 }
 
-/// Network image that falls back to an icon if it can't load.
-class NetworkThumb extends StatelessWidget {
-  const NetworkThumb(
-    this.url, {
+/// Placeholder shown where data will appear once the database is connected.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
     super.key,
-    required this.fallbackIcon,
-    this.width,
-    this.height,
-    this.radius = 16,
+    required this.icon,
+    required this.title,
+    required this.message,
   });
 
-  final String url;
-  final IconData fallbackIcon;
-  final double? width;
-  final double? height;
-  final double radius;
+  final IconData icon;
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: Container(
-        width: width,
-        height: height,
-        color: colors.primary10,
-        child: Image.network(
-          url,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) =>
-              Center(child: Icon(fallbackIcon, color: colors.primary)),
-        ),
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+      child: Column(
+        children: [
+          Icon(icon, size: 48, color: colors.onSurfaceVariant),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

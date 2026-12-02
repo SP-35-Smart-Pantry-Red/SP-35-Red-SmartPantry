@@ -19,6 +19,7 @@ class EditProfileWidget extends StatelessWidget {
     final name = currentUserDisplayName.isEmpty
         ? '[Display Name]'
         : currentUserDisplayName;
+    String orNotSet(String value) => value.isEmpty ? 'Not set' : value;
 
     Widget option(ProfileOption child) =>
         Padding(padding: const EdgeInsets.only(top: 12), child: child);
@@ -87,27 +88,20 @@ class EditProfileWidget extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(
-                    'PantryPal Member since 2023',
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
                   const SizedBox(height: 32),
                   const SectionTitle('Personal Information'),
                   option(
-                    const ProfileOption(
+                    ProfileOption(
                       icon: Icons.person_outline_rounded,
                       label: 'Full Name',
-                      value: 'John Doe',
+                      value: orNotSet(currentUserDisplayName),
                     ),
                   ),
                   option(
-                    const ProfileOption(
+                    ProfileOption(
                       icon: Icons.mail_outline_rounded,
                       label: 'Email Address',
-                      value: 'john.doe@example.com',
+                      value: orNotSet(currentUserEmail),
                     ),
                   ),
                   option(
@@ -123,7 +117,7 @@ class EditProfileWidget extends StatelessWidget {
                     ProfileOption(
                       icon: Icons.notifications_none_rounded,
                       label: 'Expiry Alerts',
-                      value: '2 days before',
+                      value: 'Not set',
                       onTap: () =>
                           context.pushNamed(ViewInventoryWidget.routeName),
                     ),
@@ -132,7 +126,7 @@ class EditProfileWidget extends StatelessWidget {
                     const ProfileOption(
                       icon: Icons.restaurant_menu_rounded,
                       label: 'Dietary Filters',
-                      value: 'None',
+                      value: 'Not set',
                     ),
                   ),
                   const SizedBox(height: 32),

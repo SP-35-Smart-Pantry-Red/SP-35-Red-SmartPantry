@@ -1,10 +1,10 @@
 // Preview of the FlutterFlow "GroceryList" page (GroceryList.dart, with the
-// Recipe-suggestion/Grocery-list branch's background color). The list works
-// locally: add items, check them off, clear completed ones.
+// Recipe-suggestion/Grocery-list branch's background color). Until the
+// database is connected the list starts empty and lives only in memory: add
+// items, check them off, clear completed ones.
 import 'package:flutter/material.dart';
 
 import '../components.dart';
-import '../theme.dart';
 
 class GroceryListWidget extends StatefulWidget {
   const GroceryListWidget({super.key});
@@ -26,13 +26,7 @@ class _GroceryItem {
 
 class _GroceryListWidgetState extends State<GroceryListWidget> {
   final _newItemController = TextEditingController();
-  final _items = [
-    _GroceryItem('Organic Whole Milk', '2 Gallons'),
-    _GroceryItem('Avocados', '4 count'),
-    _GroceryItem('Sourdough Bread', '1 loaf'),
-    _GroceryItem('Greek Yogurt', '32 oz'),
-  ];
-  bool _oliveOilAdded = false;
+  final _items = <_GroceryItem>[];
 
   @override
   void dispose() {
@@ -40,14 +34,11 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
     super.dispose();
   }
 
-  void _addItem(String name, [String quantity = '1']) {
-    if (name.trim().isEmpty) return;
-    setState(() => _items.add(_GroceryItem(name.trim(), quantity)));
-  }
-
   void _addFromField() {
-    _addItem(_newItemController.text);
+    final name = _newItemController.text.trim();
     _newItemController.clear();
+    if (name.isEmpty) return;
+    setState(() => _items.add(_GroceryItem(name, '1')));
   }
 
   @override
@@ -116,12 +107,18 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
                     SectionTitle(
                       'Current Items',
                       trailing: Text(
-                        '${_items.length} items',
+                        '${_items.length} ${_items.length == 1 ? 'item' : 'items'}',
                         style: textTheme.labelMedium?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
                       ),
                     ),
+                    if (_items.isEmpty)
+                      const EmptyState(
+                        icon: Icons.shopping_cart_outlined,
+                        title: 'Your list is empty',
+                        message: 'Add something you need above.',
+                      ),
                     for (final item in _items)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
@@ -132,52 +129,11 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
                       ),
                     const SizedBox(height: 24),
                     const SectionTitle('Running Low in Pantry'),
-                    const SizedBox(height: 12),
-                    OutlinedCard(
-                      radius: 24,
-                      child: Row(
-                        children: [
-                          IconBadge(
-                            Icons.warning_amber_rounded,
-                            background: StatusColors.error.withValues(
-                              alpha: 0.15,
-                            ),
-                            foreground: StatusColors.error,
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Olive Oil',
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  'Only 10% remaining',
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          AppButton(
-                            label: _oliveOilAdded ? 'Added' : 'Add',
-                            variant: ButtonVariant.outline,
-                            size: ButtonSize.small,
-                            fullWidth: false,
-                            onPressed: _oliveOilAdded
-                                ? null
-                                : () {
-                                    _addItem('Olive Oil', '1 bottle');
-                                    setState(() => _oliveOilAdded = true);
-                                  },
-                          ),
-                        ],
-                      ),
+                    const EmptyState(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'Nothing running low',
+                      message:
+                          'Pantry items that are almost gone will show here.',
                     ),
                   ],
                 ),

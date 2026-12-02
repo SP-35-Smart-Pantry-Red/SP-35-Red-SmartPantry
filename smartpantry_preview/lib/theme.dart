@@ -15,13 +15,6 @@ final appTheme = ThemeData(
   ),
 );
 
-/// FlutterFlowTheme error / warning / success.
-abstract final class StatusColors {
-  static const error = Color(0xFFE5484D);
-  static const warning = Color(0xFFF5A524);
-  static const success = Color(0xFF30A46C);
-}
-
 extension TintedColors on ColorScheme {
   /// FlutterFlowTheme primary10 / primary20 / primary30.
   Color get primary10 => primary.withValues(alpha: 0.10);

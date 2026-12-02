@@ -56,6 +56,7 @@ class _OnboardingCreateAccountWidgetState
     // Original: authManager.createAccountWithEmail(...), saves displayName to
     // the UsersRecord, then goNamedAuth(DashboardWidget.routeName, ...).
     currentUserDisplayName = _fullNameController.text.trim();
+    currentUserEmail = _emailController.text.trim();
     context.goNamed(DashboardWidget.routeName);
   }
 

@@ -117,7 +117,7 @@ void main() {
       await start(tester, at: '/dashboard');
 
       await tapAndSettle(tester, find.text('View Inventory'));
-      expect(find.text('Whole Milk'), findsOneWidget);
+      expect(find.text('Your pantry is empty'), findsOneWidget);
 
       await tapAndSettle(tester, find.byTooltip('Scan Pantry Item'));
       expect(find.text('Add Item Manually'), findsOneWidget);
@@ -156,21 +156,34 @@ void main() {
   testWidgets('Grocery list adds, checks off and clears items', (tester) async {
     await start(tester, at: '/dashboard');
     await tapAndSettle(tester, find.text('Grocery List'));
-    expect(find.text('4 items'), findsOneWidget);
+    expect(find.text('0 items'), findsOneWidget);
+    expect(find.text('Your list is empty'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Eggs');
     await tapAndSettle(tester, find.byTooltip('Add item'));
     expect(find.text('Eggs'), findsOneWidget);
-    expect(find.text('5 items'), findsOneWidget);
-
-    await tapAndSettle(tester, find.text('Add'));
-    expect(find.text('Added'), findsOneWidget);
-    expect(find.text('6 items'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('Your list is empty'), findsNothing);
 
     await tapAndSettle(tester, find.text('Eggs'));
     await tester.ensureVisible(find.text('Clear Completed Items'));
     await tapAndSettle(tester, find.text('Clear Completed Items'));
     expect(find.text('Eggs'), findsNothing);
-    expect(find.text('5 items'), findsOneWidget);
+    expect(find.text('0 items'), findsOneWidget);
+  });
+
+  testWidgets('Edit Profile shows the signed-up name and email', (
+    tester,
+  ) async {
+    await start(tester, at: '/create-account');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Peyton');
+    await tester.enterText(find.byType(TextFormField).at(1), 'p@example.com');
+    await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+    await tapAndSettle(tester, find.text('Create Account'));
+
+    await tapAndSettle(tester, find.text('Edit Profile'));
+    expect(find.text('p@example.com'), findsOneWidget);
+    expect(find.text('Peyton'), findsNWidgets(2)); // heading + Full Name row
+    expect(find.text('John Doe'), findsNothing);
   });
 }

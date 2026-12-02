@@ -41,7 +41,8 @@ class _SignInWidgetState extends State<SignInWidget> {
     // Original: authManager.signInWithEmail(...), then
     // goNamedAuth(DashboardWidget.routeName, ...). The real app reads the
     // stored display name; the preview uses the email's local part.
-    currentUserDisplayName = _emailController.text.trim().split('@').first;
+    currentUserEmail = _emailController.text.trim();
+    currentUserDisplayName = currentUserEmail.split('@').first;
     context.goNamed(DashboardWidget.routeName);
   }
 

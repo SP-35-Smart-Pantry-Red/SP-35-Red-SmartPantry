@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../components.dart';
 import '../nav.dart';
-import '../theme.dart';
 import 'index.dart';
 
 class ScanPantryItemWidget extends StatelessWidget {
@@ -18,8 +17,6 @@ class ScanPantryItemWidget extends StatelessWidget {
 
   static const _cameraImage =
       'https://dimg.dreamflow.cloud/v1/image/pantry%20shelf%20with%20cans%20and%20boxes%2C%20slightly%20blurred%20camera%20view';
-  static const _lastScannedImage =
-      'https://dimg.dreamflow.cloud/v1/image/can%20of%20organic%20black%20beans';
 
   void _openManualAdd(BuildContext context) =>
       context.pushReplacementNamed(ManualAddItemWidget.routeName);
@@ -142,12 +139,7 @@ class ScanPantryItemWidget extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          const NetworkThumb(
-                            _lastScannedImage,
-                            width: 48,
-                            height: 48,
-                            fallbackIcon: Icons.inventory_2_rounded,
-                          ),
+                          const IconBadge(Icons.inventory_2_rounded),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(
@@ -161,17 +153,13 @@ class ScanPantryItemWidget extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Organic Black Beans',
+                                  'No items scanned yet',
                                   style: textTheme.bodyLarge?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: StatusColors.success,
                           ),
                         ],
                       ),

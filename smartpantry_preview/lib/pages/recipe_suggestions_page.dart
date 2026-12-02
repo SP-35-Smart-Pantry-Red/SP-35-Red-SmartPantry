@@ -1,5 +1,6 @@
 // Preview of the FlutterFlow "RecipeSuggestions" page (RecipeSuggestions.dart,
 // with the Recipe-suggestion/Grocery-list branch's background color).
+// Recipes will come from the database; until then the list is empty.
 import 'package:flutter/material.dart';
 
 import '../components.dart';
@@ -9,34 +10,6 @@ class RecipeSuggestionsWidget extends StatelessWidget {
 
   static String routeName = 'RecipeSuggestions';
   static String routePath = '/recipeSuggestions';
-
-  static const _img = 'https://dimg.dreamflow.cloud/v1/image/';
-  static const _recipes = [
-    _Recipe(
-      'Hearty Vegetable Stew',
-      '45 min',
-      '100% Match',
-      '${_img}rustic%20vegetable%20stew%20in%20a%20ceramic%20bowl',
-    ),
-    _Recipe(
-      'Garlic Butter Pasta',
-      '15 min',
-      '95% Match',
-      '${_img}creamy%20pasta%20with%20herbs%20and%20garlic',
-    ),
-    _Recipe(
-      'Quinoa Power Bowl',
-      '20 min',
-      '90% Match',
-      '${_img}colorful%20quinoa%20bowl%20with%20roasted%20chickpeas',
-    ),
-    _Recipe(
-      'Tomato Basil Soup',
-      '30 min',
-      '100% Match',
-      '${_img}smooth%20tomato%20soup%20with%20fresh%20basil',
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +55,7 @@ class RecipeSuggestionsWidget extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                'You have ingredients for 12 recipes',
+                                'Add items to your pantry to see recipes you can make',
                                 style: textTheme.bodySmall?.copyWith(
                                   color: colors.onSurfaceVariant,
                                 ),
@@ -102,106 +75,17 @@ class RecipeSuggestionsWidget extends StatelessWidget {
                       child: const Text('See All'),
                     ),
                   ),
-                  for (final recipe in _recipes)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: _RecipeCard(recipe),
-                    ),
+                  const EmptyState(
+                    icon: Icons.restaurant_rounded,
+                    title: 'No recipes yet',
+                    message:
+                        'Suggestions based on your pantry will show up here.',
+                  ),
                 ],
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Recipe {
-  const _Recipe(this.title, this.time, this.matchScore, this.imageUrl);
-
-  final String title;
-  final String time;
-  final String matchScore;
-  final String imageUrl;
-}
-
-/// Stand-in for FlutterFlow's RecipeCardWidget component.
-class _RecipeCard extends StatelessWidget {
-  const _RecipeCard(this.recipe);
-
-  final _Recipe recipe;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return OutlinedCard(
-      radius: 24,
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Stack(
-            children: [
-              NetworkThumb(
-                recipe.imageUrl,
-                height: 160,
-                radius: 0,
-                fallbackIcon: Icons.restaurant_rounded,
-              ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.primary,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    recipe.matchScore,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colors.onPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    recipe.title,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                Icon(
-                  Icons.schedule_rounded,
-                  size: 16,
-                  color: colors.onSurfaceVariant,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  recipe.time,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
