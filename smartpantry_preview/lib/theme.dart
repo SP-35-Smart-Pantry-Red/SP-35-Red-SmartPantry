@@ -2,9 +2,18 @@
 // stand in for the FlutterFlowTheme colors the pages reference.
 import 'package:flutter/material.dart';
 
-const _seed = Color(0xFF4B39EF);
+/// SmartPantry brand green, FlutterFlowTheme primary.
+const brandGreen = Color(0xFF86C144);
 
-final appTheme = ThemeData(colorSchemeSeed: _seed, useMaterial3: true);
+final appTheme = ThemeData(
+  useMaterial3: true,
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: brandGreen,
+    // Pin the exact brand color; fromSeed alone shifts it to a darker tone.
+    primary: brandGreen,
+    onPrimary: Colors.white,
+  ),
+);
 
 /// FlutterFlowTheme error / warning / success.
 abstract final class StatusColors {
