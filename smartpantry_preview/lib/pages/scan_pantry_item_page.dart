@@ -1,5 +1,5 @@
 // Preview of the FlutterFlow "ScanPantryItem" page (ScanPantryItem.dart).
-// The camera is mocked with the same background photo the original uses.
+// There's no camera yet, so the camera area is black.
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -15,9 +15,6 @@ class ScanPantryItemWidget extends StatelessWidget {
   static String routeName = 'ScanPantryItem';
   static String routePath = '/scanPantryItem';
 
-  static const _cameraImage =
-      'https://dimg.dreamflow.cloud/v1/image/pantry%20shelf%20with%20cans%20and%20boxes%2C%20slightly%20blurred%20camera%20view';
-
   void _openManualAdd(BuildContext context) =>
       context.pushReplacementNamed(ManualAddItemWidget.routeName);
 
@@ -30,17 +27,8 @@ class ScanPantryItemWidget extends StatelessWidget {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Camera view stand-in.
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.7,
-              child: Image.network(
-                _cameraImage,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
-            ),
-          ),
+          // The camera preview goes here, behind everything else, once it's
+          // built. Until then the black Scaffold background shows through.
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -171,25 +159,6 @@ class ScanPantryItemWidget extends StatelessWidget {
                       variant: ButtonVariant.outline,
                       onPressed: () => _openManualAdd(context),
                     ),
-                    const SizedBox(height: 16),
-                    const Row(
-                      children: [
-                        // No actions in the original.
-                        Expanded(
-                          child: _ToolTile(
-                            icon: Icons.flash_on_rounded,
-                            label: 'Flash',
-                          ),
-                        ),
-                        SizedBox(width: 16),
-                        Expanded(
-                          child: _ToolTile(
-                            icon: Icons.history_rounded,
-                            label: 'History',
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
@@ -235,29 +204,6 @@ class ScanPantryItemWidget extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToolTile extends StatelessWidget {
-  const _ToolTile({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return OutlinedCard(
-      radius: 24,
-      onTap: () {},
-      child: Column(
-        children: [
-          Icon(icon, color: colors.primary),
-          const SizedBox(height: 4),
-          Text(label, style: Theme.of(context).textTheme.labelMedium),
         ],
       ),
     );
