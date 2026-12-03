@@ -21,7 +21,7 @@ An empty Item Name shows an error and nothing is added.
 
 Every changed line is marked with a `// CHANGED` comment.
 
-## What `grocery_store.dart` is and why it exists (the important part)
+## What `grocery_store.dart` is and why it exists (Important)
 
 **Purpose: it is the one shared place where the grocery list lives, so different pages can see the same list.**
 
