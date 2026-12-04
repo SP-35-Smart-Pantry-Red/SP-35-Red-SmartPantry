@@ -1,10 +1,11 @@
 // Preview of the FlutterFlow "GroceryList" page (GroceryList.dart, with the
 // Recipe-suggestion/Grocery-list branch's background color). Until the
-// database is connected the list starts empty and lives only in memory: add
+// database is connected the list lives in the in-memory GroceryStore: add
 // items, check them off, clear completed ones.
 import 'package:flutter/material.dart';
 
 import '../components.dart';
+import '../grocery_store.dart';
 
 class GroceryListWidget extends StatefulWidget {
   const GroceryListWidget({super.key});
@@ -16,17 +17,10 @@ class GroceryListWidget extends StatefulWidget {
   State<GroceryListWidget> createState() => _GroceryListWidgetState();
 }
 
-class _GroceryItem {
-  _GroceryItem(this.name, this.quantity);
-
-  final String name;
-  final String quantity;
-  bool done = false;
-}
-
 class _GroceryListWidgetState extends State<GroceryListWidget> {
   final _newItemController = TextEditingController();
-  final _items = <_GroceryItem>[];
+  // Shared with other pages (Manual Add Item) so they can add to the list.
+  final _store = GroceryStore.instance;
 
   @override
   void dispose() {
@@ -38,13 +32,20 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
     final name = _newItemController.text.trim();
     _newItemController.clear();
     if (name.isEmpty) return;
-    setState(() => _items.add(_GroceryItem(name, '1')));
+    _store.add(name);
   }
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild whenever the shared list changes (e.g. an item was added from
+    // the Manual Add Item page).
+    return ListenableBuilder(listenable: _store, builder: _buildPage);
+  }
+
+  Widget _buildPage(BuildContext context, Widget? _) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final items = _store.items;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -107,24 +108,24 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
                     SectionTitle(
                       'Current Items',
                       trailing: Text(
-                        '${_items.length} ${_items.length == 1 ? 'item' : 'items'}',
+                        '${items.length} ${items.length == 1 ? 'item' : 'items'}',
                         style: textTheme.labelMedium?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
                       ),
                     ),
-                    if (_items.isEmpty)
+                    if (items.isEmpty)
                       const EmptyState(
                         icon: Icons.shopping_cart_outlined,
                         title: 'Your list is empty',
                         message: 'Add something you need above.',
                       ),
-                    for (final item in _items)
+                    for (final item in items)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
                         child: _GroceryItemRow(
                           item: item,
-                          onChanged: (done) => setState(() => item.done = done),
+                          onChanged: (done) => _store.setDone(item, done),
                         ),
                       ),
                     const SizedBox(height: 24),
@@ -143,8 +144,8 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
                   label: 'Clear Completed Items',
                   icon: Icons.delete_sweep_rounded,
                   variant: ButtonVariant.secondary,
-                  onPressed: _items.any((i) => i.done)
-                      ? () => setState(() => _items.removeWhere((i) => i.done))
+                  onPressed: items.any((i) => i.done)
+                      ? _store.clearCompleted
                       : null,
                 ),
               ),
@@ -160,7 +161,7 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
 class _GroceryItemRow extends StatelessWidget {
   const _GroceryItemRow({required this.item, required this.onChanged});
 
-  final _GroceryItem item;
+  final GroceryItem item;
   final ValueChanged<bool> onChanged;
 
   @override

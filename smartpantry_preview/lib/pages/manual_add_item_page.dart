@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../components.dart';
+import '../grocery_store.dart';
 import 'index.dart';
 
 class ManualAddItemWidget extends StatefulWidget {
@@ -29,10 +30,18 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
     'Other',
   ];
 
+  final _nameController = TextEditingController();
+  final _quantityController = TextEditingController();
+  final _unitController = TextEditingController();
   final _expiryController = TextEditingController();
+  String? _category;
+  String? _nameError;
 
   @override
   void dispose() {
+    _nameController.dispose();
+    _quantityController.dispose();
+    _unitController.dispose();
     _expiryController.dispose();
     super.dispose();
   }
@@ -49,6 +58,42 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
       _expiryController.text = MaterialLocalizations.of(context)
           .formatMediumDate(picked);
     }
+  }
+
+  // Validates the name, adds the item to the shared grocery list, shows a
+  // confirmation snackbar and clears the form.
+  void _addItem() {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      setState(() => _nameError = 'Please enter an item name');
+      return;
+    }
+    final qty = _quantityController.text.trim();
+    final unit = _unitController.text.trim();
+    final quantity = [
+      qty.isEmpty ? '1' : qty,
+      unit,
+    ].where((s) => s.isNotEmpty).join(' ');
+
+    GroceryStore.instance.add(name, quantity: quantity);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Added $name to your grocery list'),
+        action: SnackBarAction(
+          label: 'View',
+          onPressed: () => context.pushNamed(GroceryListWidget.routeName),
+        ),
+      ),
+    );
+    setState(() {
+      _nameError = null;
+      _category = null;
+      _nameController.clear();
+      _quantityController.clear();
+      _unitController.clear();
+      _expiryController.clear();
+    });
   }
 
   @override
@@ -106,11 +151,17 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                     LabeledField(
                       label: 'Item Name',
                       child: TextField(
+                        controller: _nameController,
                         textCapitalization: TextCapitalization.words,
+                        onChanged: (_) {
+                          if (_nameError != null) {
+                            setState(() => _nameError = null);
+                          }
+                        },
                         decoration: appInputDecoration(
                           context,
                           hint: 'e.g. Whole Milk',
-                        ),
+                        ).copyWith(errorText: _nameError),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -120,6 +171,7 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                           child: LabeledField(
                             label: 'Quantity',
                             child: TextField(
+                              controller: _quantityController,
                               keyboardType: TextInputType.number,
                               decoration: appInputDecoration(
                                 context,
@@ -133,6 +185,7 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                           child: LabeledField(
                             label: 'Unit',
                             child: TextField(
+                              controller: _unitController,
                               decoration: appInputDecoration(
                                 context,
                                 hint: 'Gallon',
@@ -160,6 +213,10 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                     LabeledField(
                       label: 'Category',
                       child: DropdownButtonFormField<String>(
+                        // Keyed on the value so clearing the form also resets
+                        // the dropdown.
+                        key: ValueKey(_category),
+                        initialValue: _category,
                         decoration: appInputDecoration(
                           context,
                           hint: 'Choose one',
@@ -168,16 +225,15 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                           for (final c in _categories)
                             DropdownMenuItem(value: c, child: Text(c)),
                         ],
-                        onChanged: (_) {},
+                        onChanged: (v) => setState(() => _category = v),
                       ),
                     ),
                     const SizedBox(height: 24),
-                    // No save action in the original yet.
                     AppButton(
                       label: 'Add to Pantry',
                       icon: Icons.check_circle_rounded,
                       size: ButtonSize.large,
-                      onPressed: () {},
+                      onPressed: _addItem,
                     ),
                     const SizedBox(height: 24),
                     AppButton(

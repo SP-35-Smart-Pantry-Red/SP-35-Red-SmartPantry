@@ -2,12 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartpantry_preview/auth_util.dart';
+import 'package:smartpantry_preview/grocery_store.dart';
 import 'package:smartpantry_preview/main.dart';
 import 'package:smartpantry_preview/nav.dart';
 
 void main() {
   setUp(() {
     currentUserDisplayName = '';
+    currentUserEmail = '';
+    // The grocery store is a singleton, so empty it between tests.
+    final store = GroceryStore.instance;
+    for (final item in store.items) {
+      store.setDone(item, true);
+    }
+    store.clearCompleted();
     router.go('/');
   });
 
@@ -170,6 +178,32 @@ void main() {
     await tapAndSettle(tester, find.text('Clear Completed Items'));
     expect(find.text('Eggs'), findsNothing);
     expect(find.text('0 items'), findsOneWidget);
+  });
+
+  testWidgets('Manual Add puts the item on the Grocery List', (tester) async {
+    await start(tester, at: '/dashboard');
+    await tapAndSettle(tester, find.text('Manual Add Item'));
+    final addToPantry = find.text('Add to Pantry');
+
+    // A blank name is rejected.
+    await tester.ensureVisible(addToPantry);
+    await tapAndSettle(tester, addToPantry);
+    expect(find.text('Please enter an item name'), findsOneWidget);
+
+    // Item Name, Quantity, Unit (then the read-only expiry field).
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Milk');
+    await tester.enterText(fields.at(1), '2');
+    await tester.enterText(fields.at(2), 'Gallon');
+    await tester.ensureVisible(addToPantry);
+    await tapAndSettle(tester, addToPantry);
+    expect(find.text('Added Milk to your grocery list'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('View'));
+    expect(find.text('Grocery List'), findsOneWidget);
+    expect(find.text('Milk'), findsOneWidget);
+    expect(find.text('2 Gallon'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
   });
 
   testWidgets('Edit Profile shows the signed-up name and email', (
