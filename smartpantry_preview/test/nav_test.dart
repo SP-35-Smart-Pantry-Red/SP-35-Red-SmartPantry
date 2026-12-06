@@ -10,6 +10,7 @@ void main() {
   setUp(() {
     currentUserDisplayName = '';
     currentUserEmail = '';
+    currentUserPassword = '';
     // The grocery store is a singleton, so empty it between tests.
     final store = GroceryStore.instance;
     for (final item in store.items) {
@@ -219,5 +220,82 @@ void main() {
     expect(find.text('p@example.com'), findsOneWidget);
     expect(find.text('Peyton'), findsNWidgets(2)); // heading + Full Name row
     expect(find.text('John Doe'), findsNothing);
+  });
+
+  testWidgets('Edit Profile changes the name, email and password', (
+    tester,
+  ) async {
+    await start(tester, at: '/create-account');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Peyton');
+    await tester.enterText(find.byType(TextFormField).at(1), 'p@example.com');
+    await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+    await tapAndSettle(tester, find.text('Create Account'));
+    await tapAndSettle(tester, find.text('Edit Profile'));
+    final dialogFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    final dialogSave = find.widgetWithText(FilledButton, 'Save');
+
+    // Full Name: blank is rejected, then a new name is accepted.
+    await tapAndSettle(tester, find.text('Full Name'));
+    await tester.enterText(dialogFields, '');
+    await tapAndSettle(tester, dialogSave);
+    expect(find.text('Full name is required'), findsOneWidget);
+    await tester.enterText(dialogFields, 'Jordan Lee');
+    await tapAndSettle(tester, dialogSave);
+    expect(find.text('Jordan Lee'), findsNWidgets(2)); // heading + row
+
+    // Email: invalid is rejected, then a new email is accepted.
+    await tapAndSettle(tester, find.text('Email Address'));
+    await tester.enterText(dialogFields, 'not-an-email');
+    await tapAndSettle(tester, dialogSave);
+    expect(find.text('Enter a valid email'), findsOneWidget);
+    await tester.enterText(dialogFields, 'jordan@example.com');
+    await tapAndSettle(tester, dialogSave);
+    expect(find.text('jordan@example.com'), findsOneWidget);
+
+    // Password: wrong current password and mismatched confirm are rejected.
+    await tapAndSettle(tester, find.text('Password'));
+    await tester.enterText(dialogFields.at(0), 'wrong');
+    await tester.enterText(dialogFields.at(1), 'newpass1');
+    await tester.enterText(dialogFields.at(2), 'newpass2');
+    await tapAndSettle(tester, dialogSave);
+    expect(find.text('Current password is incorrect'), findsOneWidget);
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    await tester.enterText(dialogFields.at(0), 'secret123');
+    await tester.enterText(dialogFields.at(2), 'newpass1');
+    await tapAndSettle(tester, dialogSave);
+    expect(find.text('Changed (not saved yet)'), findsOneWidget);
+
+    // Nothing is applied until Save Changes.
+    expect(currentUserDisplayName, 'Peyton');
+    await tester.ensureVisible(find.text('Save Changes'));
+    await tapAndSettle(tester, find.text('Save Changes'));
+    expect(find.text('Profile updated'), findsOneWidget);
+    expect(currentUserDisplayName, 'Jordan Lee');
+    expect(currentUserEmail, 'jordan@example.com');
+    expect(currentUserPassword, 'newpass1');
+
+    await tapAndSettle(tester, back);
+    expect(find.text('Jordan Lee'), findsOneWidget);
+  });
+
+  testWidgets('Log Out returns to the opening screen and clears the user', (
+    tester,
+  ) async {
+    await start(tester, at: '/create-account');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Peyton');
+    await tester.enterText(find.byType(TextFormField).at(1), 'p@example.com');
+    await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+    await tapAndSettle(tester, find.text('Create Account'));
+    await tapAndSettle(tester, find.text('Edit Profile'));
+
+    await tester.ensureVisible(find.text('Log Out'));
+    await tapAndSettle(tester, find.text('Log Out'));
+    expect(find.text('Get Started'), findsOneWidget);
+    expect(router.canPop(), isFalse);
+    expect(currentUserDisplayName, isEmpty);
+    expect(currentUserEmail, isEmpty);
   });
 }

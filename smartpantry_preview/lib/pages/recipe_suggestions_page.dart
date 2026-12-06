@@ -18,7 +18,7 @@ class RecipeSuggestionsWidget extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: eggshellWhite,
+      backgroundColor: offWhite,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

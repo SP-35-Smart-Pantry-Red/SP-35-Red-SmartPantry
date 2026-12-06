@@ -5,12 +5,9 @@ import 'package:flutter/material.dart';
 /// SmartPantry brand green, FlutterFlowTheme primary.
 const brandGreen = Color(0xFF86C144);
 
-/// Soft off-white Dashboard background; light, but still distinct from the
+/// Soft off-white page background; light, but still distinct from the
 /// white cards and buttons on it.
 const offWhite = Color(0xFFF5F5F0);
-
-/// Eggshell white, the background for the other app pages.
-const eggshellWhite = Color(0xFFF0EAD6);
 
 final appTheme = ThemeData(
   useMaterial3: true,

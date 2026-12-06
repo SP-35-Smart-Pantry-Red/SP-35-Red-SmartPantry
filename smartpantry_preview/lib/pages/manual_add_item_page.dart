@@ -105,7 +105,7 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: eggshellWhite,
+        backgroundColor: offWhite,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

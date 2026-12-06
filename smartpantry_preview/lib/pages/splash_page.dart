@@ -17,7 +17,7 @@ class SplashWidget extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: eggshellWhite,
+      backgroundColor: offWhite,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

@@ -500,3 +500,16 @@ String? validateEmail(String? value) {
   }
   return null;
 }
+
+/// Shared full name check for Sign Up and Edit Profile.
+String? validateFullName(String? value) {
+  if (value == null || value.trim().isEmpty) return 'Full name is required';
+  return null;
+}
+
+/// Rules for a new password (Sign Up, Edit Profile).
+String? validateNewPassword(String? value) {
+  if (value == null || value.isEmpty) return 'Password is required';
+  if (value.length < 6) return 'Password must be at least 6 characters';
+  return null;
+}

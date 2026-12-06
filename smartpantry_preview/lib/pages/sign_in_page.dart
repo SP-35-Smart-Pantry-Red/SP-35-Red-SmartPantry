@@ -43,6 +43,7 @@ class _SignInWidgetState extends State<SignInWidget> {
     // goNamedAuth(DashboardWidget.routeName, ...). The real app reads the
     // stored display name; the preview uses the email's local part.
     currentUserEmail = _emailController.text.trim();
+    currentUserPassword = _passwordController.text;
     currentUserDisplayName = currentUserEmail.split('@').first;
     context.goNamed(DashboardWidget.routeName);
   }
@@ -54,7 +55,7 @@ class _SignInWidgetState extends State<SignInWidget> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: eggshellWhite,
+        backgroundColor: offWhite,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

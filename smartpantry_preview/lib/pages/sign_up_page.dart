@@ -39,17 +39,6 @@ class _OnboardingCreateAccountWidgetState
     super.dispose();
   }
 
-  String? _validateFullName(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Full name is required';
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required';
-    if (value.length < 6) return 'Password must be at least 6 characters';
-    return null;
-  }
-
   void _createAccount() {
     HapticFeedback.lightImpact();
     if (!_formKey.currentState!.validate()) return;
@@ -58,6 +47,7 @@ class _OnboardingCreateAccountWidgetState
     // the UsersRecord, then goNamedAuth(DashboardWidget.routeName, ...).
     currentUserDisplayName = _fullNameController.text.trim();
     currentUserEmail = _emailController.text.trim();
+    currentUserPassword = _passwordController.text;
     context.goNamed(DashboardWidget.routeName);
   }
 
@@ -68,7 +58,7 @@ class _OnboardingCreateAccountWidgetState
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: eggshellWhite,
+        backgroundColor: offWhite,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -104,7 +94,7 @@ class _OnboardingCreateAccountWidgetState
                               textInputAction: TextInputAction.next,
                               decoration: appInputDecoration(context),
                               style: authFieldStyle,
-                              validator: _validateFullName,
+                              validator: validateFullName,
                             ),
                           ),
                           const SizedBox(height: 18),
@@ -126,7 +116,7 @@ class _OnboardingCreateAccountWidgetState
                             child: PasswordField(
                               controller: _passwordController,
                               autofillHint: AutofillHints.newPassword,
-                              validator: _validatePassword,
+                              validator: validateNewPassword,
                               onSubmitted: _createAccount,
                             ),
                           ),
