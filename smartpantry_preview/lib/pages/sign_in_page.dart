@@ -1,5 +1,5 @@
 // Preview of the FlutterFlow "SignIn" page (Login-Page.dart).
-// Sign in is simulated.
+// Sign in is authenticated through the Spring Boot API.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +9,9 @@ import '../components.dart';
 import '../nav.dart';
 import '../theme.dart';
 import 'index.dart';
+
+import 'dart:convert';
+import '../services/api_service.dart';
 
 class SignInWidget extends StatefulWidget {
   const SignInWidget({super.key});
@@ -35,18 +38,48 @@ class _SignInWidgetState extends State<SignInWidget> {
   String? _validatePassword(String? value) =>
       (value == null || value.isEmpty) ? 'Password is required' : null;
 
-  void _signIn() {
-    HapticFeedback.lightImpact();
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _signIn() async {
+  HapticFeedback.lightImpact();
 
-    // Original: authManager.signInWithEmail(...), then
-    // goNamedAuth(DashboardWidget.routeName, ...). The real app reads the
-    // stored display name; the preview uses the email's local part.
-    currentUserEmail = _emailController.text.trim();
-    currentUserPassword = _passwordController.text;
-    currentUserDisplayName = currentUserEmail.split('@').first;
-    context.goNamed(DashboardWidget.routeName);
+  if (!_formKey.currentState!.validate()) return;
+
+  try {
+    final response = await ApiService.login(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      currentUserId = data['userId'];
+      currentPantryId = data['pantryId'];
+      currentUserEmail = data['email'];
+      currentUserToken = data['token'];
+
+      currentUserDisplayName =
+          currentUserEmail.split('@').first;
+
+      context.goNamed(DashboardWidget.routeName);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Login failed. Check your credentials.'),
+        ),
+      );
+    }
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Unable to connect to the server.'),
+      ),
+    );
   }
+}
 
   @override
   Widget build(BuildContext context) {

@@ -1,12 +1,19 @@
-// Stand-in for FlutterFlow's /auth/firebase_auth/auth_util.dart. Sign up and
-// sign in are simulated; the account details are only kept in memory.
 import 'package:flutter/foundation.dart';
 
-/// Lets pages that show the name (Dashboard) update when it's edited.
-final displayNameNotifier = ValueNotifier('');
+// Notifies the UI when the user's display name changes.
+final displayNameNotifier = ValueNotifier<String>('');
 
+// Display name getter and setter.
 String get currentUserDisplayName => displayNameNotifier.value;
-set currentUserDisplayName(String value) => displayNameNotifier.value = value;
 
+set currentUserDisplayName(String value) =>
+    displayNameNotifier.value = value;
+
+// User information.
 String currentUserEmail = '';
 String currentUserPassword = '';
+
+// Backend authentication session.
+int? currentUserId;
+int? currentPantryId;
+String? currentUserToken;

@@ -26,9 +26,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   String? _newPassword;
 
   bool get _hasChanges =>
-      _name != currentUserDisplayName ||
-      _email != currentUserEmail ||
-      _newPassword != null;
+    _name != currentUserDisplayName;
 
   Future<void> _editName() async {
     final value = await showDialog<String>(
@@ -69,12 +67,13 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   void _save() {
     setState(() {
       currentUserDisplayName = _name;
-      currentUserEmail = _email;
-      if (_newPassword != null) currentUserPassword = _newPassword!;
-      _newPassword = null;
     });
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Profile updated')));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Display name updated for this session.'),
+      ),
+    );
   }
 
   // Original: authManager.signOut(). Clears the account and replaces the
@@ -83,6 +82,11 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     currentUserDisplayName = '';
     currentUserEmail = '';
     currentUserPassword = '';
+
+    currentUserId = null;
+    currentPantryId = null;
+    currentUserToken = null;
+
     context.goNamed(SplashWidget.routeName);
   }
 
@@ -174,7 +178,13 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                       icon: Icons.mail_outline_rounded,
                       label: 'Email Address',
                       value: orNotSet(_email),
-                      onTap: _editEmail,
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Email changes are not yet supported.'),
+                          ),
+                        );
+                      },
                     ),
                   ),
                   option(
@@ -184,7 +194,13 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                       value: _newPassword != null
                           ? 'Changed (not saved yet)'
                           : '••••••••••••',
-                      onTap: _changePassword,
+                      onTap: () {
+                         ScaffoldMessenger.of(context).showSnackBar(
+                           const SnackBar(
+                             content: Text('Password changes are not yet supported.'),
+                           ),
+                         );
+                      },
                     ),
                   ),
                   const SizedBox(height: 32),
