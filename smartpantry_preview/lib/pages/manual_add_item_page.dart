@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../components.dart';
 import '../grocery_store.dart';
+import '../theme.dart';
 import 'index.dart';
 
 class ManualAddItemWidget extends StatefulWidget {
@@ -104,7 +105,7 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: colors.surfaceContainerLow,
+        backgroundColor: eggshellWhite,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth_util.dart';
 import '../components.dart';
+import '../theme.dart';
 import 'index.dart';
 
 class EditProfileWidget extends StatelessWidget {
@@ -25,7 +26,7 @@ class EditProfileWidget extends StatelessWidget {
         Padding(padding: const EdgeInsets.only(top: 12), child: child);
 
     return Scaffold(
-      backgroundColor: colors.surfaceContainerLow,
+      backgroundColor: eggshellWhite,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

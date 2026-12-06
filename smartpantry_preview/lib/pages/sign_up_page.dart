@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../auth_util.dart';
 import '../components.dart';
 import '../nav.dart';
+import '../theme.dart';
 import 'index.dart';
 
 class OnboardingCreateAccountWidget extends StatefulWidget {
@@ -62,13 +63,12 @@ class _OnboardingCreateAccountWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: colors.surface,
+        backgroundColor: eggshellWhite,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

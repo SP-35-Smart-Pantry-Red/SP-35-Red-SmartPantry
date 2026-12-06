@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../components.dart';
+import '../theme.dart';
 
 class RecipeSuggestionsWidget extends StatelessWidget {
   const RecipeSuggestionsWidget({super.key});
@@ -17,7 +18,7 @@ class RecipeSuggestionsWidget extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: eggshellWhite,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

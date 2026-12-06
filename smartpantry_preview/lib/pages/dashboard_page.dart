@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth_util.dart';
 import '../components.dart';
+import '../theme.dart';
 import 'index.dart';
 
 class DashboardWidget extends StatelessWidget {
@@ -50,7 +51,7 @@ class DashboardWidget extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: colors.surfaceContainerLow,
+      backgroundColor: offWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(

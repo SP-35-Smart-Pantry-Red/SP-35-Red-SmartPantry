@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../components.dart';
 import '../grocery_store.dart';
+import '../theme.dart';
 
 class GroceryListWidget extends StatefulWidget {
   const GroceryListWidget({super.key});
@@ -50,7 +51,7 @@ class _GroceryListWidgetState extends State<GroceryListWidget> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: colors.surface,
+        backgroundColor: eggshellWhite,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

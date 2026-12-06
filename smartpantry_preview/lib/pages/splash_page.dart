@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../theme.dart';
 import 'index.dart';
 
 class SplashWidget extends StatelessWidget {
@@ -16,7 +17,7 @@ class SplashWidget extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: eggshellWhite,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
