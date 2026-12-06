@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
 import 'accordion.dart';
 
 class HelpScreen extends StatelessWidget {
@@ -11,9 +12,9 @@ class HelpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: offWhite,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: offWhite,
         elevation: 0,
         foregroundColor: Colors.black,
         title: const Text(

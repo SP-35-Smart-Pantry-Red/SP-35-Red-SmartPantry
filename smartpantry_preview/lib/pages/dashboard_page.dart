@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth_util.dart';
 import '../components.dart';
+import '../theme.dart';
 import 'index.dart';
 
 class DashboardWidget extends StatelessWidget {
@@ -16,9 +17,6 @@ class DashboardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final name = currentUserDisplayName.isEmpty
-        ? '[Display Name]'
-        : currentUserDisplayName;
 
     final navItems = [
       (
@@ -50,7 +48,7 @@ class DashboardWidget extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: colors.surfaceContainerLow,
+      backgroundColor: offWhite,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -68,10 +66,13 @@ class DashboardWidget extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      name,
-                      style: textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    ValueListenableBuilder(
+                      valueListenable: displayNameNotifier,
+                      builder: (context, name, _) => Text(
+                        name.isEmpty ? '[Display Name]' : name,
+                        style: textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],

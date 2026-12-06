@@ -1,5 +1,5 @@
 // Preview of the FlutterFlow "Onboarding_CreateAccount" page (SignUp-Page.dart).
-// Account creation is simulated.
+// Account creation is handled through the Spring Boot API.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../auth_util.dart';
 import '../components.dart';
 import '../nav.dart';
+import '../theme.dart';
 import 'index.dart';
 
 import 'dart:convert';
@@ -42,6 +43,7 @@ class _OnboardingCreateAccountWidgetState
     _passwordController.dispose();
     super.dispose();
   }
+
 
   String? _validateFullName(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -164,13 +166,12 @@ class _OnboardingCreateAccountWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: colors.surface,
+        backgroundColor: offWhite,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
