@@ -207,6 +207,22 @@ void main() {
     expect(find.text('1 item'), findsOneWidget);
   });
 
+  testWidgets('Tapping the page dismisses the "Added" notification', (
+    tester,
+  ) async {
+    await start(tester, at: '/dashboard');
+    await tapAndSettle(tester, find.text('Manual Add Item'));
+    final addToPantry = find.text('Add to Pantry');
+    await tester.enterText(find.byType(TextField).at(0), 'Bread');
+    await tester.ensureVisible(addToPantry);
+    await tapAndSettle(tester, addToPantry);
+    expect(find.text('Added Bread to your grocery list'), findsOneWidget);
+
+    // Tap a text field, which handles the tap itself.
+    await tapAndSettle(tester, find.byType(TextField).at(0));
+    expect(find.text('Added Bread to your grocery list'), findsNothing);
+  });
+
   testWidgets('Edit Profile shows the signed-up name and email', (
     tester,
   ) async {
