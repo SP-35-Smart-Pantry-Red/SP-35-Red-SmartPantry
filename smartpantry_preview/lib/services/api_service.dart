@@ -102,4 +102,71 @@ class ApiService {
 
     return response;
   }
+
+  static Future<http.Response> updatePantryItem({
+    required int itemId,
+    int? productId,
+    required String foodName,
+    required double quantity,
+    required String unit,
+    String? expirationDate,
+    }) async {
+    final token = currentUserToken;
+
+    if (token == null || token.isEmpty) {
+      throw Exception('User is not authenticated');
+    }
+
+    final response = await http.put(
+      Uri.parse('$baseUrl/api/pantry/items/$itemId'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'productId': productId,
+        'foodName': foodName,
+        'quantity': quantity,
+        'unit': unit,
+        'expirationDate': expirationDate,
+      }),
+    );
+
+    return response;
+  }
+
+  static Future<http.Response> deletePantryItem(int itemId) async {
+    final token = currentUserToken;
+
+    if (token == null || token.isEmpty) {
+      throw Exception('User is not authenticated');
+    }
+
+    final response = await http.delete(
+      Uri.parse('$baseUrl/api/pantry/items/$itemId'),
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    return response;
+  }
+
+  static Future<http.Response> lookupProduct(String barcode) async {
+    final token = currentUserToken;
+
+    if (token == null || token.isEmpty) {
+      throw Exception('User is not authenticated');
+    }
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/products/$barcode'),
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    return response;
+  }
+
 }
