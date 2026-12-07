@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../components.dart';
-import '../grocery_store.dart';
+//import '../grocery_store.dart';
+import '../services/api_service.dart';
 import '../theme.dart';
 import 'index.dart';
 
@@ -37,6 +38,8 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
   final _expiryController = TextEditingController();
   String? _category;
   String? _nameError;
+  DateTime? _selectedExpiry;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -49,52 +52,118 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
 
   Future<void> _pickExpiry() async {
     final now = DateTime.now();
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: now,
+      initialDate: _selectedExpiry ?? now,
       firstDate: now.subtract(const Duration(days: 365)),
       lastDate: now.add(const Duration(days: 365 * 5)),
     );
+
     if (picked != null && mounted) {
-      _expiryController.text = MaterialLocalizations.of(context)
-          .formatMediumDate(picked);
+      setState(() {
+        _selectedExpiry = picked;
+
+        _expiryController.text = MaterialLocalizations.of(context)
+            .formatMediumDate(picked);
+      });
     }
   }
 
   // Validates the name, adds the item to the shared grocery list, shows a
   // confirmation snackbar and clears the form.
-  void _addItem() {
+  Future<void> _addItem() async {
+    if (_isSubmitting) return;
+
     final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _nameError = 'Please enter an item name');
-      return;
-    }
     final qty = _quantityController.text.trim();
     final unit = _unitController.text.trim();
-    final quantity = [
-      qty.isEmpty ? '1' : qty,
-      unit,
-    ].where((s) => s.isNotEmpty).join(' ');
 
-    GroceryStore.instance.add(name, quantity: quantity);
+    if (name.isEmpty || name.length > 255) {
+      setState(() {
+      _nameError = 'Enter an item name (max 255 characters)';
+    });
+    return;
+    }
+
+    final quantity = double.tryParse(qty.isEmpty ? '1' : qty);
+
+    if (quantity == null ||
+        !quantity.isFinite ||
+        quantity < 0 ||
+        quantity > 99999999.99 ||
+        (qty.contains('.') && qty.split('.').last.length > 2)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid quantity (up to 2 decimal places)'),
+        ),
+      );
+      return;
+    }
+
+    if (unit.isEmpty || unit.length > 10) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a unit (max 10 characters)'),
+        ),
+      );
+      return;
+    }
+
+    final expirationDate =
+        _selectedExpiry?.toIso8601String().split('T').first;
+
+    setState(() {
+      _isSubmitting = true;
+      _nameError = null;
+    });
+
+    try {
+      final response = await ApiService.addPantryItem(
+        foodName: name,
+        quantity: quantity,
+        unit: unit,
+        expirationDate: expirationDate,
+      );
+
+      if (!mounted) return;
+
+      debugPrint('Add pantry item status: ${response.statusCode}');
+
+      if (response.statusCode == 201) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Added $name to your pantry'),
+          ),
+        );
+
+        context.pop();
+      } else {
+        debugPrint('Add pantry error: ${response.body}');
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Failed to add item (${response.statusCode})',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Added $name to your grocery list'),
-        action: SnackBarAction(
-          label: 'View',
-          onPressed: () => context.pushNamed(GroceryListWidget.routeName),
+        content: Text('Error adding item: $e'),
         ),
-      ),
-    );
-    setState(() {
-      _nameError = null;
-      _category = null;
-      _nameController.clear();
-      _quantityController.clear();
-      _unitController.clear();
-      _expiryController.clear();
-    });
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
 
   @override
@@ -173,7 +242,9 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                             label: 'Quantity',
                             child: TextField(
                               controller: _quantityController,
-                              keyboardType: TextInputType.number,
+                              keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
                               decoration: appInputDecoration(
                                 context,
                                 hint: '1',
@@ -231,7 +302,7 @@ class _ManualAddItemWidgetState extends State<ManualAddItemWidget> {
                     ),
                     const SizedBox(height: 24),
                     AppButton(
-                      label: 'Add to Pantry',
+                      label: _isSubmitting ? 'Adding Item...' : 'Add to Pantry',
                       icon: Icons.check_circle_rounded,
                       size: ButtonSize.large,
                       onPressed: _addItem,

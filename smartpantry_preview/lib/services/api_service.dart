@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../auth_util.dart';
 
 class ApiService {
   static const String baseUrl = String.fromEnvironment(
@@ -47,6 +48,55 @@ class ApiService {
         'lastName': lastName,
         'email': email,
         'password': password,
+      }),
+    );
+
+    return response;
+  }
+
+  static Future<http.Response> getPantry() async {
+    final token = currentUserToken;
+
+    if (token == null || token.isEmpty) {
+      throw Exception('User is not authenticated');
+    }
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/pantry'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+   );
+
+  return response;
+  }
+
+  static Future<http.Response> addPantryItem({
+    int? productId,
+    required String foodName,
+    required double quantity,
+    required String unit,
+    String? expirationDate,
+  }) async {
+    final token = currentUserToken;
+
+    if (token == null || token.isEmpty) {
+      throw Exception('User is not authenticated');
+    }
+
+    final response = await http.post(
+      Uri.parse('$baseUrl/api/pantry/items'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'productId': productId,
+        'foodName': foodName,
+        'quantity': quantity,
+        'unit': unit,
+        'expirationDate': expirationDate,
       }),
     );
 

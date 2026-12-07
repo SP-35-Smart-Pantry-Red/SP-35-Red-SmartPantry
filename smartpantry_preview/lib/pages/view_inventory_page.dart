@@ -7,11 +7,131 @@ import '../components.dart';
 import '../theme.dart';
 import 'index.dart';
 
-class ViewInventoryWidget extends StatelessWidget {
+import 'dart:convert';
+import '../services/api_service.dart';
+
+class ViewInventoryWidget extends StatefulWidget {
   const ViewInventoryWidget({super.key});
 
   static String routeName = 'ViewInventory';
   static String routePath = '/viewInventory';
+
+  @override
+  State<ViewInventoryWidget> createState() =>
+      _ViewInventoryWidgetState();
+}
+
+class _ViewInventoryWidgetState
+    extends State<ViewInventoryWidget> {
+
+  List<Map<String, dynamic>> _items = [];
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPantry();
+  }
+
+  Future<void> _loadPantry() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final response = await ApiService.getPantry();
+
+      if (!mounted) return;
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+
+        setState(() {
+          _items = data.cast<Map<String, dynamic>>();
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _error =
+              'Failed to load pantry (${response.statusCode})';
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
+
+  Widget _buildInventory() {
+    if (_isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(_error!),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _loadPantry,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_items.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.all(24),
+        children: const [
+          EmptyState(
+            icon: Icons.inventory_2_outlined,
+            title: 'Your pantry is empty',
+            message: 'Scan or add items to start tracking them.',
+          ),
+        ],
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadPantry,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(24),
+        itemCount: _items.length,
+        itemBuilder: (context, index) {
+          final item = _items[index];
+
+          return Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.inventory_2_outlined,
+              ),
+              title: Text(
+                item['foodName']?.toString() ?? 'Unknown item',
+              ),
+              subtitle: Text(
+                'Quantity: ${item['quantity']} ${item['unit']}\n'
+                'Expires: ${item['expirationDate'] ?? 'Not specified'}',
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,23 +145,13 @@ class ViewInventoryWidget extends StatelessWidget {
           children: [
             PageHeader(
               title: 'My Pantry',
-              // No action in the original.
               trailing: IconButton(
                 icon: const Icon(Icons.search_rounded),
                 onPressed: () {},
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(24),
-                children: const [
-                  EmptyState(
-                    icon: Icons.inventory_2_outlined,
-                    title: 'Your pantry is empty',
-                    message: 'Scan or add items to start tracking them.',
-                  ),
-                ],
-              ),
+              child: _buildInventory(),
             ),
             PageFooter(
               child: Row(
@@ -51,8 +161,14 @@ class ViewInventoryWidget extends StatelessWidget {
                       label: 'Manual Add Item',
                       icon: Icons.add_rounded,
                       variant: ButtonVariant.outline,
-                      onPressed: () =>
-                          context.pushNamed(ManualAddItemWidget.routeName),
+                      onPressed: () async {
+                        await context.pushNamed(
+                          ManualAddItemWidget.routeName,
+                        );
+                        if (mounted) {
+                          _loadPantry();
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -74,9 +190,17 @@ class ViewInventoryWidget extends StatelessWidget {
                         width: 56,
                         height: 56,
                       ),
-                      icon: const Icon(Icons.qr_code_scanner_rounded),
-                      onPressed: () =>
-                          context.pushNamed(ScanPantryItemWidget.routeName),
+                      icon: const Icon(
+                        Icons.qr_code_scanner_rounded,
+                      ),
+                      onPressed: () async {
+                        await context.pushNamed(
+                          ScanPantryItemWidget.routeName,
+                        );
+                        if (mounted) {
+                          _loadPantry();
+                        }
+                      },
                     ),
                   ),
                 ],
