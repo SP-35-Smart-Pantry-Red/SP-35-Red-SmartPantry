@@ -27,3 +27,10 @@ a:focus-visible { outline: 3px solid #b67b20; outline-offset: 3px; }
 footer { text-align: center; padding: 12px; background: #f8f6f4; color: #635e5a; font-size: .75rem; }
 @media (max-height: 720px) and (min-width: 650px) { body { padding: 10px; } header { padding: 14px; } .content { padding: 14px 24px; gap: 12px; } figure img { width: 65px; height: 65px; } .docs { padding-top: 10px; } }
 @media (max-width: 649px) { body { padding: 10px; } .content { padding: 18px; } .doc-grid { grid-template-columns: repeat(2, 1fr); } .members { gap: 16px; } .actions { grid-template-columns: 1fr; } .doc { flex-wrap: wrap; } }
+.members img {
+    width: 140px;
+    height: 160px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
+}
