@@ -34,3 +34,15 @@ footer { text-align: center; padding: 12px; background: #f8f6f4; color: #635e5a;
     object-position: center;
     border-radius: 12px;
 }
+.action.report {
+    background-color: #b91c1c;
+    color: #ffffff;
+}
+
+.action.report small {
+    color: #ffffff;
+}
+
+.action.report:hover {
+    background-color: #991b1b;
+}
