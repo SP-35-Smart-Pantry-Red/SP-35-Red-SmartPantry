@@ -17,7 +17,7 @@ figcaption { font-size: .9rem; font-weight: 650; margin-top: 5px; }
 .doc { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border: 1px solid #e5dfdc; border-radius: 8px; color: #76212b; text-decoration: none; font-size: .86rem; font-weight: 650; background: #fcfbfa; }
 small { font-size: .68rem; font-weight: 500; white-space: nowrap; }
 .doc small { color: #777; }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .action { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px; border-radius: 8px; color: white; text-decoration: none; font-size: .9rem; font-weight: 650; text-align: center; }
 .github { background: #282b30; } .video { background: #86232e; }
 .action small { opacity: .8; }
@@ -35,12 +35,12 @@ footer { text-align: center; padding: 12px; background: #f8f6f4; color: #635e5a;
     border-radius: 12px;
 }
 .action.report {
-    background-color: #b91c1c;
-    color: #ffffff;
+    background: #86232e;
+    color: white;
 }
 
 .action.report small {
-    color: #ffffff;
+    color: white;
 }
 
 .action.report:hover {
